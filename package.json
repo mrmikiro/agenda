@@ -1,0 +1,20 @@
+{
+  "name": "agenda-whatsapp-assistant",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Asistente de agenda conectado a WhatsApp: texto y notas de voz para manejar tu calendario.",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace server",
+    "dev:web": "npm run dev --workspace web",
+    "build": "npm run build --workspace server && npm run build --workspace web",
+    "test": "npm run test --workspace server",
+    "typecheck": "npm run typecheck --workspace server && npm run typecheck --workspace web"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
