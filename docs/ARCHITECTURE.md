@@ -98,6 +98,17 @@ El núcleo (`server/src/core`) no importa nada de `adapters/` ni SDKs externos:
 Cualquier respuesta que no encaje con el estado rompe el flujo con gracia y se
 reinterpreta como mensaje nuevo.
 
+## Pruebas
+
+- **Núcleo** (`server/test/agenda-service.test.ts`, `message-handler.test.ts`):
+  casos de uso y conversación con dobles en los puertos.
+- **Los 10 casos** (`server/test/casos/`): los diez casos de uso del MVP de
+  extremo a extremo sobre la app real —webhook de Meta firmado, rutas HTTP,
+  SSE y callback de recordatorios—; solo se doblan los bordes con credenciales
+  (`NluProvider`, `MessagingProvider`, `TranscriptionProvider`), inyectados con
+  el parámetro `overrides` de `buildContainer`. `npm test` los verifica y
+  `npm run casos` los imprime como conversación.
+
 ## Zona horaria
 
 - Los eventos se **almacenan en UTC**; cada evento guarda la `timezone` del

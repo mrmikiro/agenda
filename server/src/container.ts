@@ -37,8 +37,15 @@ export interface Container {
   dispatchReminder: ReminderDispatcher;
 }
 
+/**
+ * Overrides de adaptadores para pruebas de extremo a extremo: permiten
+ * ejercitar la app real (rutas HTTP + núcleo) con dobles en los bordes
+ * (NLU guionizado, WhatsApp falso, transcripción fija) sin credenciales.
+ */
+export type ContainerOverrides = Partial<Pick<Container, 'messaging' | 'nlu' | 'transcriber'>>;
+
 /** Composition root: elige adaptadores según la configuración. */
-export function buildContainer(config: AppConfig): Container {
+export function buildContainer(config: AppConfig, overrides: ContainerOverrides = {}): Container {
   let events: EventRepository;
   let conversations: ConversationStore;
   if (config.persistence === 'firestore') {
@@ -51,17 +58,20 @@ export function buildContainer(config: AppConfig): Container {
   }
 
   const messaging: MessagingProvider =
-    config.messagingProvider === 'whatsapp'
+    overrides.messaging ??
+    (config.messagingProvider === 'whatsapp'
       ? new WhatsAppCloudProvider(config.whatsapp.token, config.whatsapp.phoneNumberId)
-      : new ConsoleMessagingProvider();
+      : new ConsoleMessagingProvider());
 
   const nlu: NluProvider =
-    config.nluProvider === 'anthropic'
+    overrides.nlu ??
+    (config.nluProvider === 'anthropic'
       ? new AnthropicNluProvider(config.anthropic.apiKey, config.anthropic.model, config.anthropic.effort)
-      : new RuleBasedNluProvider();
+      : new RuleBasedNluProvider());
 
   const transcriber: TranscriptionProvider =
-    config.transcriber === 'google' ? new GoogleSpeechTranscriber() : new MockTranscriber();
+    overrides.transcriber ??
+    (config.transcriber === 'google' ? new GoogleSpeechTranscriber() : new MockTranscriber());
 
   const dispatchReminder = createReminderDispatcher(events, messaging);
 
